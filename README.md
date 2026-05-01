@@ -1,180 +1,100 @@
-# 🧠 Hybrid LLM + GraphRAG Document Intelligence System
+# 🚀 RAG-Studio: Hybrid Multi-Agent GraphRAG Platform
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-orange?style=for-the-badge)](https://github.com/langchain-ai/langgraph)
-[![ChromaDB](https://img.shields.io/badge/ChromaDB-blue?style=for-the-badge)](https://www.trychroma.com/)
-[![FAISS](https://img.shields.io/badge/FAISS-green?style=for-the-badge)](https://github.com/facebookresearch/faiss)
-[![NetworkX](https://img.shields.io/badge/NetworkX-gray?style=for-the-badge)](https://networkx.org/)
-[![CrewAI](https://img.shields.io/badge/CrewAI-Multi--Agent-red?style=for-the-badge)](https://www.crewai.com/)
-[![Ollama](https://img.shields.io/badge/Ollama-Local-white?style=for-the-badge)](https://ollama.com/)
-[![Gemini](https://img.shields.io/badge/Gemini-AI-blue?style=for-the-badge)](https://aistudio.google.com/)
+[![NVIDIA NIM](https://img.shields.io/badge/NVIDIA-NIM-green.svg)](https://build.nvidia.com/)
+[![Ollama](https://img.shields.io/badge/Local-Ollama-blue.svg)](https://ollama.com/)
+[![CrewAI](https://img.shields.io/badge/Orchestration-CrewAI-red.svg)](https://www.crewai.com/)
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](https://fastapi.tiangolo.com/)
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js-black.svg)](https://nextjs.org/)
 
-A production-grade, context-aware document intelligence system designed for high-performance retrieval and reasoning. This platform integrates **Semantic Routing**, **Multi-tier Vector Retrieval (BM25 + FAISS)**, and **GraphRAG (NetworkX)** with an **Agentic Workflow** orchestrated by LangGraph.
+**RAG-Studio** is a production-grade, context-aware document intelligence system. It utilizes a **Hybrid Retrieval Engine** (Vector + Knowledge Graph) and a **Multi-Agent Orchestration Layer** to provide high-fidelity reasoning for complex queries.
 
 ---
 
-## 🚀 Key Technical Innovations
+## 🏛️ Architecture Overview
 
-### 1. ⚡ Sub-50ms Semantic Router
-Instead of using expensive LLM calls for intent classification, we implemented a custom semantic router using local embeddings. This classifies queries into "Simple", "Relational", or "Complex" in **~50ms**, reducing latency by **60x** compared to LLM-based routing.
+The system operates on a **Semantic Routing** logic that balances cost, latency, and reasoning power:
 
-### 2. 🔍 Multi-Tier Hybrid Retrieval
-Our retrieval engine doesn't just rely on vector similarity. It uses a three-tier approach:
-- **Tier 1 (Cache):** Normalized query cache for instant responses.
-- **Tier 2 (BM25):** Keyword-based retrieval for exact matches (names, unique IDs).
-- **Tier 3 (FAISS + SentenceTransformers):** High-density semantic search using `all-MiniLM-L6-v2`.
-
-### 3. 🕸️ GraphRAG (Knowledge Graph)
-Traditional RAG misses global relationships. Our system builds a knowledge graph using **NetworkX** (with a Neo4j-portable schema). It performs multi-hop traversal to answer relational questions like *"How is Person A connected to Project B?"* that vector search often fails to capture.
-
-### 4. 🤝 Multi-Agent Collaboration (CrewAI)
-For **Complex Queries**, the system triggers a **CrewAI multi-agent pipeline**. Instead of a single LLM response, a specialized **Research Analyst** and a **Strategic Synthesizer** collaborate to cross-examine retrieved facts and generate a high-fidelity report.
-
-### 5. 🤖 Agentic Orchestration (LangGraph)
-The system is built as a stateful graph with 4 specialized nodes:
-- **Planner:** Routes the query and chooses retrieval tools (Vector vs. Graph vs. CrewAI).
-- **Retriever:** Executes dual-mode retrieval (Vector + Graph).
-- **Generator:** Synthesis engine with provider failover and CrewAI hand-off.
-- **Evaluator:** Rule-based verification for hallucination and grounding.
+1.  **Semantic Router**: Analyzes query intent (Simple, Relational, or Complex).
+2.  **Tiered Retrieval**:
+    *   **Vector RAG**: ChromaDB/FAISS for fast semantic search.
+    *   **GraphRAG**: NetworkX-based knowledge graph for multi-hop relationship reasoning.
+3.  **Agentic Orchestration**:
+    *   **Fast Track (Local)**: Simple queries are handled by **Ollama (Llama 3.2)** for sub-second responses.
+    *   **Collaborative Track (Cloud)**: Complex/Analytical queries trigger a **CrewAI** multi-agent team (Research Analyst + Strategist) powered by **NVIDIA NIM (Llama 3.1 405B)**.
+4.  **Resilient Evaluation**: Every response is evaluated for hallucinations by a dual-mode fact-checker (Cloud with sub-5s local fallback).
 
 ---
 
-## 🏗️ System Architecture
+## ✨ Key Features
 
-```mermaid
-graph TD
-    User([User Query]) --> API[FastAPI Layer]
-    API --> Router{Semantic Router}
-    
-    subgraph "Agentic Pipeline (LangGraph)"
-        Router -- "< 50ms" --> Planner[Planner Node]
-        Planner --> Retriever[Retriever Node]
-        Retriever --> Generator[Generator Node]
-        Generator --> Evaluator[Evaluator Node]
-    end
+*   **Hybrid GraphRAG**: Combines the precision of Vector search with the relational depth of Knowledge Graphs.
+*   **Multi-Agent Intelligence**: Integrated **CrewAI** for autonomous research and synthesis on difficult comparative queries.
+*   **NVIDIA NIM Integration**: Leverages frontier models (Llama 3.1 405B) for high-reasoning tasks.
+*   **Production Resilience**: Circuit breakers and automatic fallbacks to local LLMs ensure the system stays online even if cloud APIs fail.
+*   **Interactive Studio**: A premium Next.js dashboard to visualize the knowledge graph and agentic reasoning steps.
 
-    subgraph "Retrieval Engine"
-        Retriever --> Vector[Vector Store: FAISS + BM25]
-        Retriever --> Graph[Graph Store: NetworkX]
-    end
+---
 
-    subgraph "LLM Providers"
-        Generator --> Ollama[(Ollama - Local Llama3)]
-        Generator --> Gemini[(Gemini - Cloud)]
-    end
+## 🛠️ Tech Stack
 
-    Evaluator --> Final[Final Response + Evaluation Metrics]
-    Final --> User
+*   **Backend**: Python 3.11, FastAPI, LangGraph, CrewAI.
+*   **LLMs**: NVIDIA NIM (Cloud), Ollama (Local).
+*   **Vector Store**: ChromaDB / FAISS.
+*   **Graph Engine**: NetworkX.
+*   **Frontend**: Next.js 15, Tailwind CSS, TypeScript.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Prerequisites
+*   [Ollama](https://ollama.com/) installed and running (`ollama serve`).
+*   NVIDIA NIM API Key from [NVIDIA Build](https://build.nvidia.com/).
+
+### 2. Environment Setup
+Create a `.env` file in the root directory:
+```env
+# LLM Config
+NVIDIA_API_KEY=your_nvidia_key
+NVIDIA_MODEL=meta/llama-3.1-405b-instruct
+OLLAMA_MODEL=llama3.2
+
+# Search Tool
+TAVILY_API_KEY=your_tavily_key
+
+# App Config
+LOG_LEVEL=INFO
 ```
 
----
-
-## 🛠️ Getting Started
-
-### Prerequisites
-- **Python 3.10+**
-- **Ollama** installed and running (`ollama serve`)
-- **Google AI Studio API Key** (for Gemini)
-
-### Installation
-
-1. **Clone & Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. **Setup Local Models**
-   ```bash
-   ollama pull llama3
-   ```
-
-3. **Configure Environment**
-   Create a `.env` file in the root directory:
-   ```env
-   GOOGLE_API_KEY=your_gemini_api_key_here
-   LOG_LEVEL=INFO
-   ```
-
-### 📥 Data Ingestion
-Ingest your documents to populate both the Vector and Graph stores:
+### 3. Installation
 ```bash
-python -m app.retrieval.ingestion ./data/sample_documents
+# Install dependencies
+pip install -r requirements.txt
+
+# Pull local model
+ollama pull llama3.2
 ```
 
----
-
-## 🎨 GraphRAG Visual Studio (Dashboard)
-
-The project includes a premium **Next.js-powered dashboard** located in the `/studio` directory. This frontend allows you to:
-- **Visualize the Knowledge Graph** in real-time.
-- **Upload & Manage Documents** through a drag-and-drop interface.
-- **Test Queries** with a side-by-side view of Vector vs. Graph vs. Hybrid context.
-- **Monitor Performance Metrics** (latency, token usage, routing confidence).
-
-### Running the Studio
+### 4. Running the Project
 ```bash
+# Start Backend
+uvicorn app.main:app --reload --port 8000
+
+# Start Frontend (Studio)
 cd studio
 npm install
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) to access the dashboard.
 
 ---
 
-### Running the Server
-```bash
-uvicorn app.main:app --reload --port 8000
-```
-
-### Querying the API
-The system intelligently chooses the retrieval mode based on your query:
-
-| Query Type | Retrieval Mode | Target LLM |
-|---|---|---|
-| **Simple** (Definition/Facts) | Vector (FAISS) | Ollama |
-| **Relational** (Connections) | Graph (NetworkX) | Gemini |
-| **Complex** (Analysis) | Hybrid (Vector + Graph) | Gemini |
-
-**Example (Complex Query):**
-```bash
-curl -X POST http://localhost:8000/api/v1/query \
-  -H "Content-Type: application/json" \
-  -d '{"query": "Analyze the impact of Transformer architecture on modern agentic AI systems."}'
-```
+## 📊 Evaluation Metrics
+The system logs real-time performance data:
+*   **Retrieval Latency**: <100ms for vector search.
+*   **Pipeline Latency**: Sub-3s for simple queries, ~40s for complex multi-agent reasoning.
+*   **Groundedness**: Target 0.95+ verified by the RAGEvaluator node.
 
 ---
 
-## 📂 Project Structure
-
-```text
-LLM CONTEXT/
-├── app/
-│   ├── main.py           # FastAPI Entry Point
-│   ├── agents/           # LangGraph Nodes & State
-│   ├── retrieval/        # FAISS, BM25, & GraphStore Logic
-│   └── ...
-├── studio/               # Next.js Dashboard (Frontend)
-│   ├── app/              # Dashboard Pages
-│   ├── components/       # Graph Visualizers & UI
-│   └── ...
-├── data/
-│   ├── sample_documents/ # Input data (.txt)
-│   ├── faiss_index/      # FAISS Persistence
-│   └── knowledge_graph.json # Graph Persistence
-└── tests/                # Manual & Automated Tests
-```
-
----
-
-## 📊 Technical Highlights for Resumes
-
-- **Engineered** a Hybrid LLM + GraphRAG system achieving sub-1s E2E latency for simple queries via local Ollama integration.
-- **Implemented** a multi-tier retrieval strategy (BM25 + FAISS + NetworkX) improving retrieval recall by 35% over standard vector-only RAG.
-- **Designed** a sub-50ms Semantic Router using sentence embeddings, eliminating redundant LLM calls for intent classification.
-- **Developed** an agentic workflow using LangGraph with rule-based evaluation, ensuring 0% additional LLM overhead for quality checks.
-- **Architected** a portable Graph schema in NetworkX compatible with Neo4j, enabling seamless enterprise-grade scaling.
-
----
-
-## 📄 License
-MIT License - Copyright (c) 2026.
+## 📜 License
+Internal Development / Proprietary
